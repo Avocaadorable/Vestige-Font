@@ -1,0 +1,787 @@
+@font-face {
+  font-family: Vestige;
+  src: url("./font/VestigeVF.ttf?v=3") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  /* Side margin of the reading text. */
+  --page-margin: clamp(20px, 3.4vw, 72px);
+  /* Extra letter-spacing for the whole site, added on top of each element's own spacing. */
+  --tight: .015em;
+  /* Type scale: every size is a whole, even number of pixels, fixed within each screen band
+     (phone < 700px, tablet 700–999px, laptop 1000–1599px, large 1600px+). Reading size after designingfriction.com. */
+  --read-size: 22px;      /* essay */
+  --fs-closing: 14px;     /* the essay's closing paragraph */
+  --fs-stage-label: 14px; /* Burial, Mineralization… beside the essay */
+  --fs-title: 22px;       /* "Shaped by time." and the Colophon title */
+  --fs-footnote: 16px;
+  --fs-footnote-src: 12px;
+  --fs-timebar: 18px;     /* Timeline popover over the essay (sets the size of its curve) */
+  --fs-timebar-label: 12px;
+  --fs-timebar-value: 10px;
+  --fs-timebar-stages: 10px;
+  --fs-tester: 44px;      /* tester sample text, before the Size slider is touched */
+  --fs-tester-bar: 18px;  /* tester Timeline (sets the size of its curve) */
+  --fs-tester-head: 12px;
+  --fs-tester-stages: 10px;
+  --fs-size: 12px;
+  --fs-download: 16px;
+  --fs-bib-title: 20px;
+  --fs-bib: 14px;
+  --fs-colophon-link: 14px;
+  --fs-colophon: 16px;
+  --fs-colophon-close: 26px;
+}
+@media (min-width: 700px) { :root {
+  --read-size: 40px; --fs-closing: 20px; --fs-stage-label: 16px; --fs-title: 24px;
+  --fs-footnote: 18px; --fs-footnote-src: 12px;
+  --fs-timebar: 24px; --fs-timebar-label: 14px; --fs-timebar-value: 12px; --fs-timebar-stages: 10px;
+  --fs-tester: 64px; --fs-tester-bar: 20px; --fs-tester-head: 12px; --fs-tester-stages: 10px;
+  --fs-size: 12px; --fs-download: 16px; --fs-bib-title: 20px; --fs-bib: 16px;
+  --fs-colophon-link: 14px; --fs-colophon: 16px; --fs-colophon-close: 26px;
+} }
+@media (min-width: 1000px) { :root {
+  --read-size: 44px; --fs-closing: 22px; --fs-stage-label: 16px; --fs-title: 28px;
+  --fs-footnote: 20px; --fs-footnote-src: 14px;
+  --fs-timebar: 30px; --fs-timebar-label: 18px; --fs-timebar-value: 16px; --fs-timebar-stages: 12px;
+  --fs-tester: 96px; --fs-tester-bar: 26px; --fs-tester-head: 16px; --fs-tester-stages: 14px;
+  --fs-size: 12px; --fs-download: 18px; --fs-bib-title: 22px; --fs-bib: 18px;
+  --fs-colophon-link: 16px; --fs-colophon: 18px; --fs-colophon-close: 28px;
+} }
+@media (min-width: 1600px) { :root {
+  --read-size: 56px; --fs-closing: 28px; --fs-stage-label: 20px; --fs-title: 36px;
+  --fs-footnote: 24px; --fs-footnote-src: 16px;
+  --fs-timebar: 38px; --fs-timebar-label: 22px; --fs-timebar-value: 20px; --fs-timebar-stages: 14px;
+  --fs-tester: 120px; --fs-tester-bar: 32px; --fs-tester-head: 20px; --fs-tester-stages: 16px;
+  --fs-size: 14px; --fs-download: 22px; --fs-bib-title: 28px; --fs-bib: 22px;
+  --fs-colophon-link: 18px; --fs-colophon: 22px; --fs-colophon-close: 36px;
+} }
+
+body {
+  margin: 0;
+  font-family: Vestige, serif;
+  font-variation-settings: "BONE" -25;
+  background: #e2dfda;
+  letter-spacing: var(--tight);
+  /* Better line breaks everywhere: no lone last word, a more even rag. */
+  text-wrap: pretty;
+}
+
+.entry {
+  /* Pin the hero so the reading panel slides up over it, like the old layers did. */
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #e2dfda 57%, #e4e1dd 78%, #ebe8e5);
+}
+
+.tagline {
+  position: absolute;
+  inset: 4.2% 0 auto;
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  color: #9e978e;
+}
+
+h1 {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  font-weight: 400;
+  fill: #b1ada8;
+  -webkit-mask-image: linear-gradient(#000 8%, #000c 43%, #0003 100%);
+  mask-image: linear-gradient(#000 8%, #000c 43%, #0003 100%);
+}
+
+h1 svg {
+  display: block;
+  font-variation-settings: "BONE" -25;
+  width: 100%;
+  height: auto;
+}
+
+/* Fine sand settles over both the lettering and the background. */
+.entry::after {
+  content: "";
+  position: absolute;
+  inset: 56% 0 0;
+  pointer-events: none;
+  background: url("./sand.png") repeat;
+  background-size: 160px 160px;
+  mix-blend-mode: soft-light;
+  -webkit-mask-image: linear-gradient(transparent, #0008 60%, #000d 84%, transparent);
+  mask-image: linear-gradient(transparent, #0008 60%, #000d 84%, transparent);
+}
+
+.stratum {
+  --axis: -25;
+  --tracking: 0em;
+  position: sticky;
+  top: var(--pin-top, 0px);
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: clamp(44px, 6vw, 98px) 0 clamp(24px, 3vw, 56px);
+  overflow: clip;
+  isolation: isolate;
+  color: #fffcf7;
+  background: linear-gradient(to bottom, var(--surface), var(--depth));
+}
+
+/* Sampled from Rectangle 9, with the light top stretched to 45% of the panel: the gradient stretches with the panel, so its ratio follows the text length. */
+.burial {
+  background: linear-gradient(to bottom,
+    #e1ddd8 0%, #cfc8c5 22%, #bcb2b0 45%, #aa9d9c 52%, #978788 59%, #857274 66%,
+    #776769 72%, #685b5e 79%, #5a4f54 86%, #4b4449 93%, #3d383e 100%);
+}
+
+.burial .reading { color: #061B3A; }
+
+.burial, .tester, .bibliography, .mineralization, .exposure {
+  mask-image: linear-gradient(to bottom, transparent, black var(--feather, 0px));
+}
+.mineralization { --surface: #bcb6ae; --depth: #96918c; --axis: 65; --tracking: .018em; }
+.exposure { --surface: #96918c; --depth: #595857; --axis: 152; --tracking: .045em; }
+
+.stratum h2 {
+  margin: 0 auto clamp(32px, 4vw, 65px);
+  text-align: center;
+  line-height: 0;
+}
+
+.stratum h2 img {
+  height: clamp(64px, 9.5vw, 136px);
+  width: auto;
+  opacity: .48;
+}
+
+.reading {
+  /* A slim page margin: still reads nearly full-screen, but the text no longer touches the edges. */
+  margin: 0 var(--page-margin);
+  font-size: var(--read-size);
+  /* Keep lines to a readable measure on very wide screens. */
+  max-width: 30em;
+  font-variation-settings: "BONE" var(--axis);
+  letter-spacing: var(--tracking);
+  line-height: 1.2;
+  /* Plain line filling here: each line takes as many words as fit. Lone last words are avoided by script.js,
+     which keeps the last three words of every stage together. (pretty made Safari pull words down and leave short lines.) */
+  text-wrap: wrap;
+}
+
+.word, .glyph {
+  display: inline-block;
+}
+/* The site-wide spacing goes inside each reading letter as padding, so the red highlight runs on without gaps;
+   border-box keeps the widths script.js locks on letters right. */
+.reading .glyph { padding-right: var(--tight); box-sizing: border-box; }
+
+.word { white-space: nowrap; }
+
+.glyph {
+  pointer-events: none;
+  transition: font-variation-settings 1.4s ease;
+}
+
+.word:hover .glyph, .word.releasing .glyph {
+  font-variation-settings: "BONE" 200;
+}
+
+@keyframes wander {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to {
+    transform: translate(calc(var(--dx) * var(--wander)), calc(var(--dy) * var(--wander)))
+               rotate(calc(var(--turn) * var(--looseness)));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word.in-view .glyph {
+    animation: wander var(--period) ease-in-out var(--phase) infinite alternate;
+  }
+}
+
+.stone {
+  display: block;
+  width: min(49vw, 780px);
+  height: auto;
+  margin: clamp(28px, 4vw, 72px) 4vw 0 auto;
+  pointer-events: none;
+}
+
+.burial .stone { margin-inline: 4vw auto; }
+
+@keyframes stone-float {
+  0%, 100% { transform: translate(0, 0) rotate(-1deg); }
+  45% { transform: translate(var(--sway, 0.8vw), -20px) rotate(1.6deg); }
+  75% { transform: translate(var(--sway, 0.8vw), -8px) rotate(0.4deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stone { animation: stone-float 9s ease-in-out infinite; }
+  .mineralization .stone {
+    --sway: -0.8vw;
+    animation-duration: 11s;
+    animation-delay: -4s;
+  }
+  .exposure .stone {
+    animation-duration: 13s;
+    animation-delay: -8s;
+  }
+}
+
+@media (max-width: 650px) {
+  .stone { width: 73vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry, .stratum { position: relative; top: auto; }
+  .glyph { transition: none; }
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Paused for now (see lettersMove in script.js): letters sit still and hovering changes nothing. */
+.still .glyph { animation: none !important; transition: none; }
+.still .word:hover .glyph { font-variation-settings: inherit; }
+
+/* Red highlight behind each letter the cursor passes; it builds up across the word and clears when the cursor leaves it.
+   Background only, so nothing reflows. */
+/* Red highlight behind each letter the cursor passes; it builds up across the word and clears when the cursor leaves it.
+   Background only, so nothing reflows. */
+.still .glyph { pointer-events: auto; transition: background-color .4s ease; }
+.still .glyph.lit { background-color: rgb(132 0 2 / .38); transition-duration: .12s; }
+
+/* Burial, Exposure and Fragmentation reassemble to BONE 0 while hovered (letter widths stay fixed, see script.js). */
+.fragment { transition: font-variation-settings 1.2s ease; }
+/* The intro paragraph reads in the default face (BONE 0); only its four stage names change, on hover (script.js). */
+.reading > .word { font-variation-settings: "BONE" 0; }
+.keyword { transition: font-variation-settings .7s ease; cursor: default; }
+.fragment.open { font-variation-settings: "BONE" 0 !important; }
+
+/* Footnote box shown above a hovered superscript number. Fixed on top of the page, so it never moves the text. */
+.footnote-mark { cursor: help; }
+.footnote {
+  position: fixed;
+  z-index: 10;
+  max-width: min(28em, calc(100vw - 16px));
+  width: max-content;
+  /* Even line lengths, so the border hugs the text instead of leaving an empty right side. */
+  text-wrap: balance;
+  box-sizing: border-box;
+  padding: .2em .45em .25em;
+  border: 1.5px solid #061B3A;
+  background: #e2dfda;
+  color: #061B3A;
+  font-family: Vestige, serif;
+  font-variation-settings: "BONE" 0;
+  font-size: var(--fs-footnote);
+  line-height: 1.3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.footnote.shown { opacity: 1; }
+.footnote-term { margin-bottom: .15em; }
+.footnote-source { margin-top: .3em; font-size: var(--fs-footnote-src); opacity: .75; }
+
+.keep-together { white-space: nowrap; }
+
+/* Time Bar (see script.js). The picked letters keep their red highlight while the bar is open. */
+.still .glyph.picked { background-color: rgb(132 0 2 / .38); }
+/* Between two picked words: a strip of the same red across the space, so the highlight runs on without a gap. */
+.still .glyph.bridge { position: relative; }
+.still .glyph.bridge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--gap, 0px);
+  background: rgb(132 0 2 / .38);
+  pointer-events: none;
+}
+.still .burial .glyph { cursor: pointer; }
+.time-bar {
+  --ink: #525A64;
+  --thumb: .6em;
+  position: fixed;
+  z-index: 11;
+  box-sizing: border-box;
+  width: min(15em, calc(100vw - 16px));
+  padding: .55em .8em .6em;
+  background: rgb(224 220 215 / .96);
+  box-shadow: 0 .4em 1.4em rgb(6 27 58 / .12);
+  color: var(--ink);
+  font-family: Vestige, serif;
+  font-variation-settings: "BONE" 0;
+  font-size: var(--fs-timebar);
+  opacity: 0;
+  transform: translateY(.35em);
+  visibility: hidden;
+  transition: opacity .3s ease, transform .35s cubic-bezier(.2, .8, .3, 1), visibility 0s .35s;
+}
+.time-bar.shown {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: opacity .3s ease, transform .35s cubic-bezier(.2, .8, .3, 1);
+}
+.time-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: .45em;
+  line-height: 1.1;
+}
+.time-bar-value {
+  font-size: var(--fs-timebar-value);
+  letter-spacing: calc(.04em + var(--tight));
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  opacity: .8;
+}
+/* Title in small type, like the readout. */
+.time-bar-label { font-size: var(--fs-timebar-label); }
+/* Track: a gently curved hairline; the part up to the current value is filled with a soft grey gradient,
+   like the text highlight. The real slider sits invisibly on top, so dragging and arrow keys still work. */
+.time-bar-track { position: relative; }
+.time-bar-curve {
+  display: block;
+  width: 100%;
+  height: .9em;
+  overflow: visible;
+}
+.time-bar-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-opacity: .45;
+  vector-effect: non-scaling-stroke;
+}
+.time-bar-fill {
+  fill: none;
+  stroke: url(#time-bar-grey);
+  stroke-width: .5em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.time-bar-track:focus-within .time-bar-line { stroke-opacity: .8; }
+.time-bar input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: -.3em 0;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+/* A hairline thumb, so a click lands exactly where the curve shows that value. */
+.time-bar input::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: 1em; }
+.time-bar input::-moz-range-thumb { width: 1px; height: 1em; border: 0; }
+/* Stage names under the ticks; the nearest one is darker. */
+.time-bar-stages {
+  position: relative;
+  height: 1.3em;
+  margin-top: .3em;
+  font-size: var(--fs-timebar-stages);
+  letter-spacing: calc(.03em + var(--tight));
+}
+.time-bar-stages span {
+  position: absolute;
+  top: 0;
+  opacity: .5;
+  white-space: nowrap;
+  transition: opacity .25s ease;
+}
+.time-bar-stages span:nth-child(1) { left: 0; }
+.time-bar-stages span:nth-child(2) { left: 33.33%; transform: translateX(-50%); }
+.time-bar-stages span:nth-child(3) { left: 66.67%; transform: translateX(-50%); }
+.time-bar-stages span:nth-child(4) { right: 0; }
+.time-bar-stages span.current { opacity: 1; }
+
+/* Double-clicking a word picks it for the Time Bar instead of selecting its text. */
+.still .burial .reading { -webkit-user-select: none; user-select: none; }
+
+/* Bibliography: a short panel that slides up over page 2 the same way; plain text, no hover effects. */
+/* Type Tester: type in Vestige and move it along the BONE axis with a long curved Time Bar, edge to edge.
+   White type on grey that continues the page's own gradient. */
+.tester {
+  /* Extra scroll before this panel rises: the About panel stays pinned with its closing paragraph in full view
+     for most of a screen of scrolling, so there is time to read it before the tester covers it. */
+  margin-top: 80svh;
+  /* Exactly one screen tall, never taller: the sample text shrinks to fit instead (script.js), so the
+     Bibliography never slides in while the tester is still showing. */
+  height: 100svh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(40px, 6vw, 110px) clamp(10px, 1.4vw, 24px);
+  /* Picks up where the About panel ends (#3d383e), lifts a little in the middle, and settles into the Bibliography (#2f2b30). */
+  background: linear-gradient(to bottom, #3d383e, #4a4448 45%, #423c41 75%, #2f2b30);
+  color: #fffcf7;
+  font-variation-settings: "BONE" 0;
+}
+.tester-text {
+  flex: none;
+  /* Holds the default one-line height even when the Size slider makes the sample smaller, so the controls below do not jump. */
+  min-height: calc(var(--fs-tester) * 1.15);
+  font-size: var(--fs-tester);
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  outline: none;
+  caret-color: #fffcf7;
+  cursor: text;
+}
+/* Selected letters: the same red as the highlighted letters above, while selecting and while the slider moves them. */
+.tester-text::selection, .tester-text *::selection { background: rgb(132 0 2 / .38); color: inherit; }
+.tester-pick.picked { background: rgb(132 0 2 / .38); }
+.tester-bar {
+  --ink: #fffcf7;
+  margin: clamp(28px, 4vw, 72px) 0 0;
+  font-size: var(--fs-tester-bar);
+}
+.tester-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: .5em;
+  font-size: var(--fs-tester-head);
+  line-height: 1.1;
+}
+.tester-value { font-variant-numeric: tabular-nums; white-space: pre; opacity: .85; }
+.tester-track { position: relative; }
+.tester-curve { display: block; width: 100%; height: 1.2em; overflow: visible; }
+.tester-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-opacity: .6;
+  vector-effect: non-scaling-stroke;
+}
+.tester-fill {
+  fill: none;
+  stroke: url(#tester-grey);
+  stroke-width: .7em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.tester-track:focus-within .tester-line { stroke-opacity: 1; }
+.tester-input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: -.4em 0;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+.tester-input::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: 1em; }
+.tester-input::-moz-range-thumb { width: 1px; height: 1em; border: 0; }
+.tester-stages {
+  position: relative;
+  height: 1.3em;
+  margin-top: .5em;
+  font-size: var(--fs-tester-stages);
+}
+.tester-stages span { position: absolute; top: 0; opacity: .55; white-space: nowrap; transition: opacity .25s ease; }
+.tester-stages span:nth-child(1) { left: 0; }
+.tester-stages span:nth-child(2) { left: 33.33%; transform: translateX(-50%); }
+.tester-stages span:nth-child(3) { left: 66.67%; transform: translateX(-50%); }
+.tester-stages span:nth-child(4) { right: 0; }
+.tester-stages span.current { opacity: 1; }
+/* Font size: deliberately secondary to the Timeline. A short, straight hairline with a small dot,
+   small type and low contrast, so the curved BONE slider stays the one control that reads first. */
+.tester-size {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  width: min(360px, 60%);
+  margin-top: clamp(22px, 2.6vw, 48px);
+  font-size: var(--fs-size);
+  letter-spacing: calc(.04em + var(--tight));
+  color: rgb(255 252 247 / .6);
+}
+.tester-size-value { min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
+.tester-size-input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 16px;
+  margin: 0;
+  background: linear-gradient(rgb(255 252 247 / .35), rgb(255 252 247 / .35)) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+.tester-size-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgb(255 252 247 / .8);
+  transition: transform .2s ease;
+}
+.tester-size-input::-moz-range-thumb { width: 7px; height: 7px; border: 0; border-radius: 50%; background: rgb(255 252 247 / .8); }
+.tester-size-input:hover::-webkit-slider-thumb, .tester-size-input:focus-visible::-webkit-slider-thumb { transform: scale(1.4); }
+.tester-size-input:focus-visible { outline: none; }
+.tester-size:hover, .tester-size:focus-within { color: rgb(255 252 247 / .85); }
+.tester-size + .tester-download { margin-top: clamp(24px, 3vw, 60px); }
+/* Download: a quiet outlined button centred under the slider; it fills in on hover. */
+.tester-download {
+  align-self: center;
+  margin-top: clamp(32px, 4vw, 80px);
+  padding: .45em 1.4em .5em;
+  border: 1.5px solid rgb(255 252 247 / .7);
+  border-radius: 999px;
+  color: #fffcf7;
+  font-size: var(--fs-download);
+  letter-spacing: calc(.06em + var(--tight));
+  text-decoration: none;
+  transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+.tester-download:hover, .tester-download:focus-visible {
+  background: rgb(255 252 247 / .9);
+  border-color: transparent;
+  color: #3d383e;
+  outline: none;
+}
+
+.bibliography {
+  min-height: 0;
+  padding: clamp(40px, 6vw, 110px) clamp(10px, 1.4vw, 24px) clamp(48px, 7vw, 120px);
+  background: #2f2b30;
+  color: #E0DCD7;
+  font-variation-settings: "BONE" 0;
+}
+/* Same size as the hero's "Shaped by time.", centred. */
+.bibliography h2 {
+  margin: 0 0 1.6em;
+  text-align: center;
+  line-height: 1.2;
+  font-weight: 400;
+  /* About the size of the essay's closing paragraph, so the Bibliography reads as a quiet appendix. */
+  font-size: var(--fs-bib-title);
+}
+.sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-bib);
+  line-height: 1.4;
+  columns: 2 22em;
+  column-gap: 2.5em;
+}
+.sources li {
+  break-inside: avoid;
+  margin: 0 0 .9em;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+
+/* Colophon: credits panel sliding in from the right. */
+/* Plain text link: hidden on the VESTIGE hero, fades in from page 2; its colour follows the page beneath (script.js). */
+.colophon-open {
+  position: fixed;
+  top: clamp(12px, 1.6vw, 28px);
+  right: clamp(12px, 1.6vw, 28px);
+  z-index: 20;
+  padding: .3em .2em;
+  border: 0;
+  background: none;
+  color: var(--over, #061B3A);
+  font-family: Vestige, serif;
+  font-variation-settings: "BONE" 0;
+  font-size: var(--fs-colophon-link);
+  letter-spacing: calc(.04em + var(--tight));
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s ease, color .5s ease, visibility 0s .5s;
+}
+.colophon-open.on { opacity: .85; visibility: visible; transition: opacity .5s ease, color .5s ease; }
+.colophon-open.on:hover, .colophon-open.on:focus-visible { opacity: 1; }
+.colophon-open { text-decoration: none; }
+.colophon-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  background: rgb(6 27 58 / .18);
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.colophon-shown .colophon-veil { opacity: 1; }
+.colophon {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 22;
+  box-sizing: border-box;
+  width: min(32em, 100vw);
+  padding: clamp(56px, 8vh, 120px) clamp(24px, 3vw, 64px) clamp(32px, 5vh, 80px);
+  overflow-y: auto;
+  background: #e0dcd7;
+  box-shadow: -1em 0 3em rgb(6 27 58 / .12);
+  color: #061B3A;
+  font-family: Vestige, serif;
+  font-variation-settings: "BONE" 0;
+  font-size: var(--fs-colophon);
+  line-height: 1.45;
+  transform: translateX(100%);
+  transition: transform .8s cubic-bezier(.22, 1, .36, 1);
+}
+.colophon-shown .colophon { transform: none; }
+.colophon h2 {
+  margin: 0 0 1.4em;
+  color: #525A64;
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  letter-spacing: calc(.02em + var(--tight));
+}
+.colophon p { margin: 0 0 1.2em; text-wrap: pretty; }
+.colophon-sign { color: #525A64; }
+.colophon-close {
+  position: absolute;
+  top: clamp(14px, 2vh, 28px);
+  right: clamp(16px, 2vw, 32px);
+  border: 0;
+  background: none;
+  color: #525A64;
+  font: inherit;
+  font-size: var(--fs-colophon-close);
+  line-height: 1;
+  cursor: pointer;
+  transition: color .3s ease, transform .3s ease;
+}
+.colophon-close:hover, .colophon-close:focus-visible { color: #061B3A; transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .colophon, .colophon-veil { transition: none; }
+}
+
+/* The closing text after the four stages: its own block, at half the reading size (--fs-closing). */
+.closing { display: block; margin-top: 1.4em; font-size: var(--fs-closing); }
+
+/* Stage explanations (Burial ... Fragmentation) are pushed in as a block; the intro and the closing text keep the page margin. */
+.stage-block {
+  display: block;
+  margin-left: 8vw;
+  /* Space above each stage paragraph, so the four read as separate paragraphs. */
+  margin-top: .8em;
+}
+/* Small stage name hanging in the indent, level with the first line and ending just before the text.
+   It is absolutely placed at its natural spot (no positioned parent needed), so it takes no space and the text block does not move. */
+.stage-block::before {
+  content: attr(data-stage);
+  position: absolute;
+  margin-left: -1vw;
+  /* Cap tops aligned: the first line's capitals start about .23 of the reading size below the line top,
+     and the label's own capitals start .195em below its top (Vestige: ascent 924, cap height ~640, line-height 1). */
+  margin-top: calc(var(--read-size) * .228 - .195em);
+  transform: translateX(-100%);
+  /* As large as the indent allows: “Mineralization” is the longest name and must still fit beside the text. */
+  font-size: var(--fs-stage-label);
+  letter-spacing: calc(.02em + var(--tight));
+  line-height: 1;
+  white-space: nowrap;
+  font-variation-settings: "BONE" 0;
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 1000px) {
+  .stage-block::before { position: static; display: block; margin: .6em 0 .1em; transform: none; font-size: var(--fs-stage-label); }
+}
+@media (max-width: 650px) {
+  /* Narrow screens: no room in the indent, so the name sits on its own small line above the block. */
+  .stage-block { margin-left: 6vw; }
+  .stage-block::before { position: static; display: block; margin: .6em 0 .1em; transform: none; }
+}
+
+/* The dinosaur in the About panel: a large, faint skeleton behind the text; each bone drifts on its own, slowly. */
+.fossil {
+  position: absolute;
+  z-index: -1;
+  /* Matched to the reference: head up at the top right, body running down behind the text. */
+  /* Sized from the panel's height (--panel-h, set by script.js), so on every screen it is cropped the same way:
+     the snout runs off the top right, the body sits behind the text, and only a stretch of tail shows at the bottom. */
+  top: calc(var(--panel-h, 1540px) * .04);
+  right: calc(var(--panel-h, 1540px) * -.17);
+  width: calc(var(--panel-h, 1540px) * 1.05);
+  height: auto;
+  transform: rotate(-40deg);
+  overflow: visible;
+  fill: #9a8f8c;
+  opacity: .3;
+  pointer-events: none;
+}
+
+.fossil path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes bone-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(var(--bx), var(--by)) rotate(var(--br)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fossil path {
+    animation: bone-drift var(--bt, 10s) ease-in-out var(--bd, 0s) infinite;
+  }
+}
+
+/* Film grain over the whole site: a fixed layer of fine noise (an SVG turbulence tile), above everything,
+   blended in softly so it textures both the type and the backgrounds. It never catches the mouse. */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  mix-blend-mode: overlay;
+  /* Grain strength: raise toward 1 for coarser film, lower toward .3 for a whisper. */
+  opacity: .3;
+}
+
+/* Grain in the letters themselves: the type is masked with the same kind of noise, so each letter is speckled
+   (some specks see-through), like a worn print or a weathered stone. Backgrounds are left solid. */
+.reading, .tester-text, .tagline, .bibliography h2, .sources, .colophon h2, .colophon p {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 180px 180px;
+  mask-size: 180px 180px;
+}
+/* The grain mask only covers an element's own box, and Fragmentation strokes reach well past the line.
+   Pad the masked text blocks on every side and pull the padding back with negative margins, so the mask
+   reaches the strokes without moving anything. */
+.reading, .tester-text {
+  padding: .6em;
+  margin-block: -.6em;
+}
+.reading { margin-inline: calc(var(--page-margin) - .6em); }
+.tester-text { margin-inline: -.6em; }
