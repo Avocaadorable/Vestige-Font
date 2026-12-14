@@ -202,7 +202,69 @@ function fitEnding(block) {
     keep.replaceWith(...keep.childNodes);
   }
 }
-function fitEndings() { endingBlocks.forEach(fitEnding); }
+// The intro (before the first stage block) is not a block of its own: its words and stage names sit straight in the
+// paragraph. Same rule for its last line: never one word alone, so its last two or three words are kept together.
+function fitIntro(paragraph) {
+  const old = paragraph.querySelector(':scope > .keep-together');
+  if (old) old.replaceWith(...old.childNodes);
+  const units = [];
+  for (const child of paragraph.children) {
+    if (child.classList.contains('stage-block')) break;
+    if (child.matches('.word, .keyword')) units.push(child);
+  }
+  if (units.length < 4) return;
+  const lastLine = lineOf(units[units.length - 1]);
+  if (units.filter(unit => lineOf(unit) === lastLine).length >= 2) return;
+  const box = paragraph.getBoundingClientRect();
+  for (const count of [3, 2]) {
+    const group = units.slice(-count);
+    const keep = document.createElement('span');
+    keep.className = 'keep-together';
+    group[0].before(keep);
+    let node = group[0];
+    while (node) {
+      const next = node.nextSibling;
+      keep.append(node);
+      if (node === group[group.length - 1]) break;
+      node = next;
+    }
+    const bottom = lineOf(group[0]);
+    const above = units.filter(unit => !keep.contains(unit) && lineOf(unit) < bottom);
+    const previousLine = above.length ? lineOf(above[above.length - 1]) : bottom;
+    const lineEnd = Math.max(...above.filter(unit => lineOf(unit) === previousLine).map(unit => unit.getBoundingClientRect().right), box.left);
+    if (count === 2 || (lineEnd - box.left) / box.width >= 0.75) return;
+    keep.replaceWith(...keep.childNodes);
+  }
+}
+function fitEndings() {
+  endingBlocks.forEach(fitEnding);
+  document.querySelectorAll('.burial .reading').forEach(fitIntro);
+  centerReading();
+}
+
+// Centre the essay and the bibliography by their ink, not their boxes: the lines are ragged, so a box's right edge
+// sits past where the longest line actually ends. Measure where the text really starts and ends, and slide the
+// block so the gaps to the left and right edges of the page match.
+const inkCentred = [...document.querySelectorAll('.burial .reading, .bibliography .sources-wrap')];
+function inkBounds(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const rects = [...range.getClientRects()].filter(rect => rect.width > 0);
+  if (!rects.length) return null;
+  return { left: Math.min(...rects.map(r => r.left)), right: Math.max(...rects.map(r => r.right)) };
+}
+function centerReading() {
+  const page = document.documentElement.clientWidth;
+  inkCentred.forEach(el => {
+    el.style.left = '0px';
+    const ink = inkBounds(el);
+    if (!ink) return;
+    el.style.left = `${(page - ink.right - ink.left) / 2}px`;
+  });
+}
+window.addEventListener('resize', () => requestAnimationFrame(centerReading));
+document.fonts.ready.then(centerReading);
+window.addEventListener('load', centerReading);
 let endingsFrame = 0;
 const endingsWidth = new ResizeObserver(() => {
   cancelAnimationFrame(endingsFrame);
@@ -280,6 +342,11 @@ function tintWords() {
       const rgb = inkTop.map((from, i) => Math.round(from + (inkBottom[i] - from) * t));
       word.style.color = 'rgb(' + rgb.join(' ') + ')';
     }
+    // Each stage's side label (Burial ... Fragmentation, drawn by ::before) takes the colour of its first line.
+    for (const block of paragraph.querySelectorAll('.stage-block')) {
+      const first = block.querySelector('.word');
+      if (first) block.style.color = first.style.color;
+    }
   }
 }
 let tintPending = false;
@@ -312,7 +379,12 @@ for (const glyph of document.querySelectorAll('.glyph')) {
   glyph.addEventListener('pointerenter', () => {
     const [term, kind, definition, source] = footnotes[glyph.textContent];
     // Three lines: number, term and part of speech / definition / source in smaller type.
-    const line = (className, text) => Object.assign(document.createElement('div'), { className, textContent: text });
+    // The text sits in an inline span, so its line boxes can be measured the same way in every browser.
+    const line = (className, text) => {
+      const part = Object.assign(document.createElement('div'), { className });
+      part.append(Object.assign(document.createElement('span'), { textContent: text }));
+      return part;
+    };
     note.replaceChildren(
       line('footnote-term', glyph.textContent + ' ' + term + ' ' + kind),
       line('footnote-definition', definition),
@@ -321,14 +393,20 @@ for (const glyph of document.querySelectorAll('.glyph')) {
     note.classList.add('shown');
     // Shrink the box to its longest line so the border hugs the text.
     note.style.width = '';
-    const rects = [...note.children].flatMap(part => {
-      const lines = document.createRange();
-      lines.selectNodeContents(part);
-      return [...lines.getClientRects()];
-    });
+    note.style.left = '0px';
+    const rects = [...note.querySelectorAll('span')].flatMap(span => [...span.getClientRects()]).filter(r => r.width > 0);
     const textWidth = Math.max(...rects.map(r => r.right)) - Math.min(...rects.map(r => r.left));
     const frame = note.offsetWidth - note.clientWidth + parseFloat(getComputedStyle(note).paddingLeft) * 2;
-    note.style.width = Math.ceil(textWidth + frame) + 'px';
+    // A little slack: Safari rounds text widths differently, and a box even a fraction too narrow
+    // would push the last word onto a new line (then balancing leaves a wide empty right side).
+    let width = Math.ceil(textWidth + frame) + 2;
+    note.style.width = width + 'px';
+    const lineCount = () => [...note.querySelectorAll('span')].reduce((n, span) => n + [...span.getClientRects()].filter(r => r.width > 0).length, 0);
+    const wanted = rects.length;
+    for (let i = 0; i < 6 && lineCount() > wanted; i++) {
+      width += 2;
+      note.style.width = width + 'px';
+    }
     const mark = glyph.getBoundingClientRect();
     const box = note.getBoundingClientRect();
     const left = Math.max(8, Math.min(mark.left - box.width * 0.2, innerWidth - box.width - 8));

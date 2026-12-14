@@ -165,7 +165,7 @@ h1 svg {
   margin: 0 var(--page-margin);
   font-size: var(--read-size);
   /* Keep lines to a readable measure on very wide screens. */
-  max-width: 30em;
+  max-width: 31em;
   font-variation-settings: "BONE" var(--axis);
   letter-spacing: var(--tracking);
   line-height: 1.2;
@@ -584,14 +584,23 @@ h1 svg {
   /* About the size of the essay's closing paragraph, so the Bibliography reads as a quiet appendix. */
   font-size: var(--fs-bib-title);
 }
+/* Two lists side by side (not CSS columns: Safari measures text inside columns wrongly, which broke the centring).
+   They wrap to one list on narrow screens. script.js (centerReading) slides the pair so the gaps before and after
+   the text match. */
+.sources-wrap {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2.5em;
+  font-size: var(--fs-bib);
+}
 .sources {
+  flex: 1 1 22em;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-bib);
   line-height: 1.4;
-  columns: 2 22em;
-  column-gap: 2.5em;
 }
 .sources li {
   break-inside: avoid;
@@ -783,5 +792,12 @@ html::after {
   padding: .6em;
   margin-block: -.6em;
 }
-.reading { margin-inline: calc(var(--page-margin) - .6em); }
+/* The essay block sits centred in its panel (equal side margins); its text stays left-aligned inside.
+   Its width keeps a 31em measure (change both 31em here and 32.2em = 31em + padding to adjust), and never comes closer than the page margin to either edge. */
+.reading {
+  margin-inline: max(calc(var(--page-margin) - .6em), calc((100% - 32.2em) / 2));
+  text-align: left;
+  /* script.js (centerReading) sets left so the gap after the longest line matches the gap before the text. */
+  position: relative;
+}
 .tester-text { margin-inline: -.6em; }
