@@ -7,6 +7,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const stages = [
   { start: -42, end: -12, spacing: 0 },
   { start: 42, end: 104, spacing: 0.018 },
+  { start: 137, end: 185, spacing: 0.048 },
   { start: 137, end: 185, spacing: 0.048 }
 ];
 
@@ -729,6 +730,206 @@ for (const bone of document.querySelectorAll('.fossil path')) {
 // Type Tester: the long curved Time Bar moves the typed text along the BONE axis; letters glideTester to the value.
 // With nothing selected the bar moves the whole text. Selecting letters marks them red (like the letters above),
 // and the bar then moves only those. Clicking anywhere else lets the selection go.
+// Field Site: a large survey plan, lettered across and numbered down like an archaeological grid, that runs on past the
+// screen to the right and below. Drag (mouse or finger) to move across it in any direction; the wheel is left alone,
+// so it always moves on to the next panel. All 52 letters, capitals and small letters apart, lie scattered over the
+// plan in no order, at uneven places and sizes, all in the Fragmentation stage (BONE 200). A soft
+// letter under the cursor gets the site's red highlight and slowly goes back in time to its whole Burial form
+// (BONE -100), crumbling again once the cursor has left.
+const hunt = document.querySelector('.hunt');
+if (hunt) {
+  const view = hunt.querySelector('.hunt-scroll');
+  const grid = hunt.querySelector('.hunt-grid');
+
+  let seed = 20261215;
+  const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const colName = n => (n >= 26 ? colName(Math.floor(n / 26) - 1) : '') + String.fromCharCode(65 + (n % 26));
+
+  // All 52 letters, capitals and small letters apart, shuffled and scattered over the plan at uneven sizes. Each one
+  // is dropped where it is farthest from the letters already down (best of many tries), so the spread stays even,
+  // with no empty corners and nothing on top of another. Units are grid cells; a capital is taken as about .7 of its
+  // size wide, a small letter .5 (M, W, m, w .95), both 1 size tall. The same empty margin is left on every side.
+  const MARGIN = 2, AREA_W = 30, AREA_H = 22;
+  const COLS = AREA_W + MARGIN * 2, ROWS = AREA_H + MARGIN * 2;
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].flatMap(letter => [letter, letter.toLowerCase()]);
+  for (let i = letters.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [letters[i], letters[j]] = [letters[j], letters[i]];
+  }
+  const cells = [];
+  const spots = [];
+  // Gap between two boxes (negative when they overlap).
+  const gap = (p, q) => Math.max(Math.abs(p.x - q.x) - (p.w + q.w) / 2, Math.abs(p.y - q.y) - (p.h + q.h) / 2);
+  letters.forEach((letter, i) => {
+    const size = random() < .3 ? 1.1 + random() * .8 : 2 + random() * 2.4;
+    const w = size * ('MWmw'.includes(letter) ? .95 : letter === letter.toUpperCase() ? .7 : .5), h = size;
+    let best = null;
+    for (let tries = 0; tries < 160; tries++) {
+      const spot = { letter, size, w, h, x: MARGIN + w / 2 + random() * (AREA_W - w), y: MARGIN + h / 2 + random() * (AREA_H - h) };
+      // The first letters reach for the edges so the plan is filled to its margins; the rest fill in between.
+      spot.room = spots.length ? Math.min(...spots.map(q => gap(spot, q))) : random();
+      if (!best || spot.room > best.room) best = spot;
+    }
+    spots.push(best);
+  });
+  spots.forEach(({ letter, size, x, y }) => {
+    const pair = Object.assign(document.createElement('span'), { className: 'hunt-pair', textContent: letter });
+    pair.style.left = `calc(var(--c) * (${x.toFixed(2)} + var(--nudge-x, 0)))`;
+    pair.style.top = `calc(var(--c) * (${y.toFixed(2)} + var(--nudge-y, 0)))`;
+    pair.style.setProperty('--s', size.toFixed(2));
+    // Its grid square, shown like a footnote at the top right once the cursor finds it.
+    const square = colName(Math.floor(x)) + (Math.floor(y) + 1);
+    const tag = Object.assign(document.createElement('sup'), { className: 'hunt-tag' });
+    tag.setAttribute('aria-label', square);
+    // One span per character, so they can be written in one after another (style.css).
+    [...square].forEach((ch, n) => {
+      const mark = Object.assign(document.createElement('i'), { textContent: ch });
+      mark.style.setProperty('--i', n);
+      tag.append(mark);
+    });
+    pair.append(tag);
+    grid.append(pair);
+    cells.push({ pair, bone: 200 });
+  });
+  // Letter sizes above are estimates; once the font is in, measure the real outer edges of the letters and nudge
+  // them all so the empty margin is truly the same left and right, and top and bottom.
+  function evenSides() {
+    grid.style.setProperty('--nudge-x', 0);
+    grid.style.setProperty('--nudge-y', 0);
+    const box = grid.getBoundingClientRect();
+    const cell = box.height / ROWS;
+    if (!cell) return;
+    const ends = cells.map(({ pair }) => pair.getBoundingClientRect());
+    const left = Math.min(...ends.map(r => r.left)) - box.left, right = box.right - Math.max(...ends.map(r => r.right));
+    const top = Math.min(...ends.map(r => r.top)) - box.top, bottom = box.bottom - Math.max(...ends.map(r => r.bottom));
+    grid.style.setProperty('--nudge-x', ((right - left) / 2 / cell).toFixed(3));
+    grid.style.setProperty('--nudge-y', ((bottom - top) / 2 / cell).toFixed(3));
+  }
+  document.fonts.ready.then(evenSides);
+  window.addEventListener('load', evenSides);
+  grid.style.setProperty('--cols', COLS);
+  grid.style.setProperty('--rows', ROWS);
+
+  const colStrip = Object.assign(document.createElement('div'), { className: 'hunt-cols' });
+  for (let n = 0; n < COLS; n++) colStrip.append(Object.assign(document.createElement('span'), { className: 'hunt-col', textContent: colName(n), style: `left:calc(10cqh * ${n + .5})` }));
+  const rowStrip = Object.assign(document.createElement('div'), { className: 'hunt-rows' });
+  for (let r = 0; r < ROWS; r++) rowStrip.append(Object.assign(document.createElement('span'), { className: 'hunt-row', textContent: r + 1, style: `top:calc(10cqh * ${r + .5})` }));
+  view.append(colStrip, rowStrip);
+
+  // Panning: the map moves under the window; the edge strips follow along their own axis.
+  const pan = { x: 0, y: 0 };
+  function limits() {
+    return { x: Math.max(0, grid.offsetWidth - view.clientWidth), y: Math.max(0, grid.offsetHeight - view.clientHeight) };
+  }
+  function setPan(x, y) {
+    const max = limits();
+    pan.x = Math.max(0, Math.min(max.x, x));
+    pan.y = Math.max(0, Math.min(max.y, y));
+    grid.style.transform = `translate(${-pan.x}px, ${-pan.y}px)`;
+    colStrip.style.transform = `translateX(${-pan.x}px)`;
+    rowStrip.style.transform = `translateY(${-pan.y}px)`;
+    wake();
+  }
+  window.addEventListener('resize', () => setPan(pan.x, pan.y));
+
+  let drag = null;
+  let glide = 0;
+  view.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    cancelAnimationFrame(glide);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, vx: 0, vy: 0, t: performance.now() };
+    view.setPointerCapture(event.pointerId);
+    view.classList.add('dragging');
+  });
+  view.addEventListener('pointermove', event => {
+    placeLight(event.clientX, event.clientY);
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    const now = performance.now(), dt = Math.max(1, now - drag.t);
+    const before = { ...pan };
+    setPan(pan.x - dx, pan.y - dy);
+    // On a touch screen, a drag that runs past the top or bottom of the plan scrolls the page on instead.
+    if (event.pointerType !== 'mouse') {
+      const spill = (before.y - dy) - pan.y;
+      if (Math.abs(spill) > .5) window.scrollBy(0, spill);
+    }
+    drag.vx = dx / dt; drag.vy = dy / dt;
+    drag.x = event.clientX; drag.y = event.clientY; drag.t = now;
+  });
+  const release = () => {
+    if (!drag) return;
+    // A little momentum after letting go.
+    let vx = drag.vx * 16, vy = drag.vy * 16;
+    drag = null;
+    view.classList.remove('dragging');
+    const coast = () => {
+      if (Math.abs(vx) < .3 && Math.abs(vy) < .3) return;
+      setPan(pan.x - vx, pan.y - vy);
+      vx *= .92; vy *= .92;
+      glide = requestAnimationFrame(coast);
+    };
+    glide = requestAnimationFrame(coast);
+  };
+  view.addEventListener('pointerup', release);
+  view.addEventListener('pointercancel', release);
+  view.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && !drag) hideLight(); });
+
+  // The cursor, in the window's coordinates. The letter under it gets the same red highlight as the text above, and
+  // slowly goes back in time to its whole Burial form (BONE -100); once the cursor leaves, the red clears and the
+  // letter crumbles again.
+  let lamp = null;
+  let running = false;
+  function placeLight(clientX, clientY) {
+    lamp = { x: clientX, y: clientY };
+    wake();
+  }
+  function hideLight() {
+    lamp = null;
+    wake();
+  }
+
+  function wake() {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(step);
+  }
+  function step() {
+    let moving = false;
+    for (const c of cells) {
+      let hit = false;
+      if (lamp && !drag) {
+        const r = c.pair.getBoundingClientRect();
+        hit = lamp.x >= r.left && lamp.x <= r.right && lamp.y >= r.top && lamp.y <= r.bottom;
+      }
+      c.pair.classList.toggle('lit', hit);
+      const target = hit ? -100 : 200;
+      // Going back in time is slow and deliberate; falling apart again is slower still.
+      const rate = target < c.bone ? 0.03 : 0.022;
+      const next = c.bone + (target - c.bone) * rate;
+      const settled = Math.abs(target - next) <= 0.4;
+      if (!settled) moving = true;
+      c.bone = settled ? target : next;
+      c.pair.style.fontVariationSettings = `"BONE" ${c.bone.toFixed(1)}`;
+      c.pair.classList.toggle('found', hit);
+    }
+    if (moving) requestAnimationFrame(step); else running = false;
+  }
+  setPan(0, 0);
+
+  // The caption: each time the panel comes into view it rises in, rests for a few seconds, then fades away.
+  const note = hunt.querySelector('.hunt-note');
+  let noteTimer = 0;
+  new IntersectionObserver(([entry]) => {
+    clearTimeout(noteTimer);
+    if (entry.isIntersecting) {
+      note.classList.add('shown');
+      noteTimer = setTimeout(() => note.classList.remove('shown'), 7000);
+    } else {
+      note.classList.remove('shown');
+    }
+  }, { threshold: .6 }).observe(hunt);
+}
+
 const tester = document.querySelector('.tester');
 if (tester) {
   const text = tester.querySelector('.tester-text');

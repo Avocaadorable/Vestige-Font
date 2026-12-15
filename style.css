@@ -142,7 +142,7 @@ h1 svg {
 
 .burial .reading { color: #061B3A; }
 
-.burial, .tester, .bibliography, .mineralization, .exposure {
+.burial, .hunt, .tester, .bibliography, .mineralization, .exposure {
   mask-image: linear-gradient(to bottom, transparent, black var(--feather, 0px));
 }
 .mineralization { --surface: #bcb6ae; --depth: #96918c; --axis: 65; --tracking: .018em; }
@@ -421,12 +421,145 @@ h1 svg {
 .still .burial .reading { -webkit-user-select: none; user-select: none; }
 
 /* Bibliography: a short panel that slides up over page 2 the same way; plain text, no hover effects. */
+/* Field Site: after the tester, the darkest panel. The whole screen is one thin-lined grid, edge to edge, with the
+   alphabet set in order (Aa Bb Cc ...) in its Fragmentation stage, large, and scrolling sideways. A soft light follows
+   the cursor; the letters it reaches slowly move back in time to their whole Burial form, then crumble again. */
+.hunt {
+  position: sticky;
+  height: 100svh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  /* Extra scroll before this panel rises: the About panel stays pinned with its closing paragraph in full view
+     for most of a screen of scrolling, so there is time to read it before Field Site covers it. */
+  margin-top: 80svh;
+  /* Picks up where the About panel ends (#3d383e) and sinks into the dark, top to bottom. */
+  background: linear-gradient(to bottom, #3d383e, #353036 40%, #29252a);
+  color: #fffcf7;
+  font-variation-settings: "BONE" 0;
+}
+/* The map window: a fixed frame; the grid inside it is panned by dragging (script.js), never by the wheel,
+   so the wheel always moves on to the next panel. */
+.hunt-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+  container-type: size;
+}
+.hunt-scroll.dragging { cursor: grabbing; }
+.hunt-grid {
+  /* A survey grid like an archaeological site plan: square cells, ten to a screen's height. The plan runs on well
+     past the screen to the right and below (script.js sets its size); columns are lettered, rows numbered. */
+  --c: 10cqh;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--cols, 60) * var(--c));
+  height: calc(var(--rows, 30) * var(--c));
+  background-image:
+    linear-gradient(to right, rgb(255 252 247 / .13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 252 247 / .13) 1px, transparent 1px);
+  background-size: var(--c) var(--c);
+  will-change: transform;
+}
+/* Column letters along the top edge and row numbers down the left edge of the window; they slide with the map
+   along their own axis only, so they always stay in view. */
+.hunt-cols, .hunt-rows {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+.hunt-col, .hunt-row {
+  position: absolute;
+  font-weight: 400;
+  font-size: var(--fs-stage-label);
+  font-variation-settings: "BONE" 0;
+  line-height: 1;
+  opacity: .42;
+  white-space: nowrap;
+  user-select: none;
+}
+.hunt-col { top: .45em; transform: translateX(-50%); }
+.hunt-row { left: .5em; transform: translateY(-50%); }
+/* The alphabet floats freely over the plan, in order, unevenly spaced and sized (positions from script.js). */
+.hunt-pair {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  font-size: calc(var(--c) * var(--s, 2.6));
+  line-height: 1;
+  white-space: nowrap;
+  font-variation-settings: "BONE" 200;
+  color: rgb(255 252 247 / .8);
+  letter-spacing: .02em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The grid square of a letter, set small at its top right like a footnote; it appears while the light is on it. */
+.hunt-tag {
+  position: absolute;
+  left: 100%;
+  top: .12em;
+  margin-left: .25rem;
+  font-size: var(--fs-footnote-src);
+  font-style: italic;
+  font-variation-settings: "BONE" 0;
+  line-height: 1;
+  letter-spacing: .02em;
+  vertical-align: baseline;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.hunt-pair.found .hunt-tag { opacity: .85; transition: opacity .2s ease; }
+/* Written in, like a pen on a field note: each character is uncovered left to right, one after another. */
+.hunt-tag i {
+  display: inline-block;
+  font-style: italic;
+  clip-path: inset(-40% 105% -40% -15%);
+  /* When the cursor leaves, the label fades first, then the ink is quietly taken back. */
+  transition: clip-path .01s linear .6s;
+}
+.hunt-pair.found .hunt-tag i {
+  clip-path: inset(-40% -15% -40% -15%);
+  transition: clip-path .5s cubic-bezier(.55, 0, .35, 1) calc(.5s + var(--i) * .28s);
+}
+/* The letter under the cursor: the same red highlight as the text above, behind the letter only. */
+.hunt-pair { transition: background-color .4s ease; }
+.hunt-pair.lit { background-color: rgb(132 0 2 / .38); transition-duration: .7s; }
+.hunt-note {
+  /* Floats over the map instead of taking a strip of it. It fades in each time the panel is entered, rests a moment,
+     then slowly fades away (script.js), leaving the whole plan free to explore. Behind it, a soft pool of the panel's
+     own dark that thins out to nothing, so there is no hard edge. */
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  z-index: 3;
+  transform: translate(-50%, .4em);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--page-margin));
+  margin: 0;
+  padding: 3.4em 7em;
+  text-align: center;
+  font-size: var(--fs-closing);
+  line-height: 1.35;
+  background: radial-gradient(closest-side, rgb(44 40 45) 0%, rgb(44 40 45) 52%, rgb(44 40 45 / .7) 74%, rgb(44 40 45 / .25) 90%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.6s ease, transform 2.6s ease;
+}
+.hunt-note.shown { opacity: 1; transform: translate(-50%, 0); transition: opacity 1.2s ease, transform 1.2s ease; }
+.hunt-note span { display: inline-block; margin-top: .35em; font-size: var(--fs-bib); opacity: .62; }
 /* Type Tester: type in Vestige and move it along the BONE axis with a long curved Time Bar, edge to edge.
    White type on grey that continues the page's own gradient. */
 .tester {
-  /* Extra scroll before this panel rises: the About panel stays pinned with its closing paragraph in full view
-     for most of a screen of scrolling, so there is time to read it before the tester covers it. */
-  margin-top: 80svh;
   /* Exactly one screen tall, never taller: the sample text shrinks to fit instead (script.js), so the
      Bibliography never slides in while the tester is still showing. */
   height: 100svh;
@@ -435,8 +568,8 @@ h1 svg {
   flex-direction: column;
   justify-content: center;
   padding: clamp(40px, 6vw, 110px) clamp(10px, 1.4vw, 24px);
-  /* Picks up where the About panel ends (#3d383e), lifts a little in the middle, and settles into the Bibliography (#2f2b30). */
-  background: linear-gradient(to bottom, #3d383e, #4a4448 45%, #423c41 75%, #2f2b30);
+  /* Picks up where Field Site ends (#29252a), lifts a little in the middle, and settles into the Bibliography (#262328). */
+  background: linear-gradient(to bottom, #29252a, #37323a 45%, #312c33 75%, #262328);
   color: #fffcf7;
   font-variation-settings: "BONE" 0;
 }
@@ -571,7 +704,7 @@ h1 svg {
 .bibliography {
   min-height: 0;
   padding: clamp(40px, 6vw, 110px) clamp(10px, 1.4vw, 24px) clamp(48px, 7vw, 120px);
-  background: #2f2b30;
+  background: #262328;
   color: #E0DCD7;
   font-variation-settings: "BONE" 0;
 }
