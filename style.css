@@ -506,8 +506,8 @@ h1 svg {
 /* The grid square of a letter, set small at its top right like a footnote; it appears while the light is on it. */
 .hunt-tag {
   position: absolute;
-  left: 100%;
-  top: .12em;
+  left: calc(100% - var(--pad));
+  top: calc(var(--pad) + .12em);
   margin-left: .25rem;
   font-size: var(--fs-footnote-src);
   font-style: italic;
@@ -531,8 +531,15 @@ h1 svg {
   clip-path: inset(-40% -15% -40% -15%);
   transition: clip-path .5s cubic-bezier(.55, 0, .35, 1) calc(.5s + var(--i) * .28s);
 }
-/* The letter under the cursor: the same red highlight as the text above, behind the letter only. */
-.hunt-pair { transition: background-color .4s ease; }
+/* The letter under the cursor: the same red highlight as the text above, behind the letter only.
+   Each letter carries a padding of --pad all round so its grain mask reaches strokes that stray past its box;
+   the red stays inside the letter's own box (content-box), and script.js leaves the padding out when it measures. */
+.hunt-pair {
+  --pad: calc(var(--c) * var(--s, 2.6) * .45);
+  padding: var(--pad);
+  background-clip: content-box;
+  transition: background-color .4s ease;
+}
 .hunt-pair.lit { background-color: rgb(132 0 2 / .38); transition-duration: .7s; }
 .hunt-note {
   /* Floats over the map instead of taking a strip of it. It fades in each time the panel is entered, rests a moment,
@@ -910,9 +917,26 @@ html::after {
   opacity: .3;
 }
 
+/* Field Site gets a second, heavier coat of grain over its background and letters, like a dusty site plan.
+   One window-sized layer (it does not move with the map), so zooming has nothing huge to redraw. */
+.hunt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.8 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  mix-blend-mode: overlay;
+  /* Strength of the extra grain: raise toward 1 for coarser, lower toward .3 for subtler. */
+  opacity: .75;
+}
+
 /* Grain in the letters themselves: the type is masked with the same kind of noise, so each letter is speckled
    (some specks see-through), like a worn print or a weathered stone. Backgrounds are left solid. */
-.reading, .tester-text, .tagline, .bibliography h2, .sources, .colophon h2, .colophon p {
+.reading, .tester-text, .tagline, .bibliography h2, .sources, .colophon h2, .colophon p,
+/* Field Site: each letter on its own (masking the whole plan made one huge layer that flickered while zooming). */
+.hunt-pair {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   -webkit-mask-size: 180px 180px;

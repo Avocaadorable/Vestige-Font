@@ -758,6 +758,11 @@ if (hunt) {
   }
   const cells = [];
   const spots = [];
+  // A letter's own box, without the padding its grain mask needs (style.css).
+  const letterBox = el => {
+    const r = el.getBoundingClientRect(), pad = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+    return { left: r.left + pad, right: r.right - pad, top: r.top + pad, bottom: r.bottom - pad };
+  };
   // Gap between two boxes (negative when they overlap).
   const gap = (p, q) => Math.max(Math.abs(p.x - q.x) - (p.w + q.w) / 2, Math.abs(p.y - q.y) - (p.h + q.h) / 2);
   letters.forEach((letter, i) => {
@@ -799,7 +804,7 @@ if (hunt) {
     const box = grid.getBoundingClientRect();
     const cell = box.height / ROWS;
     if (!cell) return;
-    const ends = cells.map(({ pair }) => pair.getBoundingClientRect());
+    const ends = cells.map(({ pair }) => letterBox(pair));
     const left = Math.min(...ends.map(r => r.left)) - box.left, right = box.right - Math.max(...ends.map(r => r.right));
     const top = Math.min(...ends.map(r => r.top)) - box.top, bottom = box.bottom - Math.max(...ends.map(r => r.bottom));
     grid.style.setProperty('--nudge-x', ((right - left) / 2 / cell).toFixed(3));
@@ -898,7 +903,7 @@ if (hunt) {
     for (const c of cells) {
       let hit = false;
       if (lamp && !drag) {
-        const r = c.pair.getBoundingClientRect();
+        const r = letterBox(c.pair);
         hit = lamp.x >= r.left && lamp.x <= r.right && lamp.y >= r.top && lamp.y <= r.bottom;
       }
       c.pair.classList.toggle('lit', hit);
